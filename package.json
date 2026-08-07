@@ -1,0 +1,24 @@
+{
+  "name": "google-workspace-mcp",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "mcp": "tsx src/mcp/server.ts",
+    "auth": "tsx src/auth/google-auth.ts",
+    "bot": "tsx src/index.ts"
+  },
+  "dependencies": {
+    "@google/generative-ai": "latest",
+    "@modelcontextprotocol/server": "latest",
+    "googleapis": "^140.0.0",
+    "grammy": "latest",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "dotenv": "^16.0.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.5.0"
+  }
+}
