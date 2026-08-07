@@ -2,13 +2,13 @@
 
 A comprehensive learning project focused on exploring and applying modern AI Agent technologies, specifically integrating the **Model Context Protocol (MCP)** with **Google Gemini API** and a **Telegram Bot**.
 
-This project transforms my Telegram into a smart, personal AI Assistant capable of engaging in natural language conversations and directly operating across my entire Google Workspace ecosystem (Gmail, Calendar, Sheets, Docs, Drive).
+This project transforms your Telegram into a smart, personal AI Assistant capable of engaging in natural language conversations and directly operating across your entire Google Workspace ecosystem (Gmail, Calendar, Sheets, Docs, Drive).
 
 ---
 
 ## 🎯 Learning Objectives
 
-This project is meticulously designed to help me practice and understand the following core concepts:
+This project is meticulously designed to help you practice and understand the following core concepts:
 1. **Agentic AI & Tool Calling**: Understanding how a Large Language Model (Gemini) analyzes user intent and autonomously decides to invoke external tools to accomplish complex tasks.
 2. **Model Context Protocol (MCP)**: Learning the latest open standard (from Anthropic/Google) that standardizes how AI models connect to external data sources and tools.
 
@@ -31,15 +31,15 @@ Built with a modern, lightweight, and type-safe technology stack:
 
 ## 🚀 How It Works (The Concept)
 
-1. **User Request**: I send a message via Telegram (e.g., *"Find my free slots next week and schedule a team sync"*).
-2. **Bot Middleware**: The Telegram bot receives the message, validates my identity against the `ALLOWED_USER_IDS` whitelist, and forwards it to the AI Agent.
+1. **User Request**: You send a message via Telegram (e.g., *"Find my free slots next week and schedule a team sync"*).
+2. **Bot Middleware**: The Telegram bot receives the message, validates your identity against the `ALLOWED_USER_IDS` whitelist, and forwards it to the AI Agent.
 3. **Multi-Turn Tool Calling Loop**: 
    - Gemini deduces the intent and issues a function call to `get_calendar_events`.
    - The Agent executes the tool via the **MCP Server** registry.
    - The MCP Server authenticates with Google via OAuth tokens and makes the respective **Google API** request.
    - The calendar data is returned to Gemini.
    - Gemini analyzes the data, calls `find_free_slots`, and subsequently calls `create_calendar_event` to book the meeting.
-4. **Final Response**: The AI Agent synthesizes the results and sends a final, human-readable response back to me on Telegram.
+4. **Final Response**: The AI Agent synthesizes the results and sends a final, human-readable response back to you on Telegram.
 
 ---
 
@@ -64,11 +64,11 @@ This project abstracts complex Google APIs into 13 LLM-friendly MCP tools:
 - Gemini API Key.
 
 ### 2. Environment Configuration
-Copy the environment template and fill in my details:
+Copy the environment template and fill in your details:
 ```bash
 cp .env.example .env
 ```
-Provide my OAuth Client credentials, Bot Token, Gemini API Key, and—most importantly—my **`ALLOWED_USER_IDS`** (my Telegram User ID to prevent unauthorized access).
+Provide your OAuth Client credentials, Bot Token, Gemini API Key, and—most importantly—your **`ALLOWED_USER_IDS`** (your Telegram User ID to prevent unauthorized access).
 
 ### 3. Install Dependencies
 ```bash
@@ -79,9 +79,9 @@ npm install
 ```bash
 npm run dev
 ```
-> During the initial startup, the system will open a browser window requesting Google account authorization. my OAuth credentials will be securely saved locally in `credentials/tokens.json`.
+> During the initial startup, the system will open a browser window requesting Google account authorization. Your OAuth credentials will be securely saved locally in `credentials/tokens.json`.
 
 ---
 
 ## 📜 License
-This project was built for educational and personal use. Please keep my `.env` and `tokens.json` files strictly confidential.
+This project was built for educational and personal use. Please keep your `.env` and `tokens.json` files strictly confidential.
