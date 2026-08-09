@@ -1,3 +1,6 @@
+[![M8ven Verified](https://m8ven.ai/badge/mcp/taivo1905-google-workspace-mcp-wypeim)](https://m8ven.ai/mcp/taivo1905-google-workspace-mcp-wypeim)
+<!-- m8ven-verify: 566143feba6e23f03b3eedbf343484b3 -->
+
 # 🤖 Google Workspace MCP + Telegram AI Agent
 
 A comprehensive learning project focused on exploring and applying modern AI Agent technologies, specifically integrating the **Model Context Protocol (MCP)** with **Google Gemini API** and a **Telegram Bot**.
