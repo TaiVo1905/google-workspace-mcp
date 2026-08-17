@@ -15,36 +15,50 @@ export function registerCalendarTools(server: McpServer, authClient: OAuth2Clien
       timeMin: z.string().describe("Thời gian bắt đầu (ISO string)"),
       timeMax: z.string().describe("Thời gian kết thúc (ISO string)"),
       maxResults: z.number().optional().default(10).describe("Số sự kiện tối đa")
-    })
+    }),
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
     },
     async ({ timeMin, timeMax, maxResults }) => {
-      const res = await calendar.events.list({
-        calendarId: "primary",
-        timeMin,
-        timeMax,
-        maxResults,
-        singleEvents: true,
-        orderBy: "startTime",
-      });
+      try {
+        const res = await calendar.events.list({
+          calendarId: "primary",
+          timeMin,
+          timeMax,
+          maxResults,
+          singleEvents: true,
+          orderBy: "startTime",
+        });
 
-      const events = res.data.items || [];
-      if (events.length === 0) {
-        return { content: [{ type: "text", text: "Không có sự kiện nào trong thời gian này." }] };
+        const events = res.data.items || [];
+        if (events.length === 0) {
+          return { content: [{ type: "text", text: "Không có sự kiện nào trong thời gian này." }] };
+        }
+
+        const formattedEvents = events.map(e => ({
+          id: e.id,
+          summary: e.summary,
+          description: e.description,
+          start: e.start?.dateTime || e.start?.date,
+          end: e.end?.dateTime || e.end?.date,
+          location: e.location,
+          attendees: e.attendees?.map(a => a.email),
+        }));
+
+        return {
+          content: [{ type: "text", text: JSON.stringify(formattedEvents, null, 2) }]
+        };
+      } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : String(error);
+        return {
+          content: [{ type: "text", text: `Error: ${message}` }],
+          isError: true,
+        };
       }
-
-      const formattedEvents = events.map(e => ({
-        id: e.id,
-        summary: e.summary,
-        description: e.description,
-        start: e.start?.dateTime || e.start?.date,
-        end: e.end?.dateTime || e.end?.date,
-        location: e.location,
-        attendees: e.attendees?.map(a => a.email),
-      }));
-
-      return {
-        content: [{ type: "text", text: JSON.stringify(formattedEvents, null, 2) }]
-      };
     }
   );
 
@@ -56,25 +70,39 @@ export function registerCalendarTools(server: McpServer, authClient: OAuth2Clien
       inputSchema: z.object({
       timeMin: z.string().describe("Thời gian bắt đầu (ISO string)"),
       timeMax: z.string().describe("Thời gian kết thúc (ISO string)"),
-    })
+    }),
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
     },
     async ({ timeMin, timeMax }) => {
-      const res = await calendar.freebusy.query({
-        requestBody: {
-          timeMin,
-          timeMax,
-          items: [{ id: "primary" }]
+      try {
+        const res = await calendar.freebusy.query({
+          requestBody: {
+            timeMin,
+            timeMax,
+            items: [{ id: "primary" }]
+          }
+        });
+
+        const busy = res.data.calendars?.["primary"]?.busy || [];
+        if (busy.length === 0) {
+          return { content: [{ type: "text", text: `Trống hoàn toàn từ ${timeMin} đến ${timeMax}` }] };
         }
-      });
 
-      const busy = res.data.calendars?.["primary"]?.busy || [];
-      if (busy.length === 0) {
-        return { content: [{ type: "text", text: `Trống hoàn toàn từ ${timeMin} đến ${timeMax}` }] };
+        return {
+          content: [{ type: "text", text: `Thời gian bận (Busy slots):\n${JSON.stringify(busy, null, 2)}\nHãy tự tính toán thời gian rảnh dựa trên khoảng bận này.` }]
+        };
+      } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : String(error);
+        return {
+          content: [{ type: "text", text: `Error: ${message}` }],
+          isError: true,
+        };
       }
-
-      return {
-        content: [{ type: "text", text: `Thời gian bận (Busy slots):\n${JSON.stringify(busy, null, 2)}\nHãy tự tính toán thời gian rảnh dựa trên khoảng bận này.` }]
-      };
     }
   );
 
@@ -89,24 +117,38 @@ export function registerCalendarTools(server: McpServer, authClient: OAuth2Clien
       startTime: z.string().describe("Thời gian bắt đầu (ISO string)"),
       endTime: z.string().describe("Thời gian kết thúc (ISO string)"),
       attendees: z.array(z.string()).optional().describe("Danh sách email người tham dự")
-    })
+    }),
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: false,
+      },
     },
     async ({ summary, description, startTime, endTime, attendees }) => {
-      const res = await calendar.events.insert({
-        calendarId: "primary",
-        sendUpdates: "all",
-        requestBody: {
-          summary,
-          description,
-          start: { dateTime: startTime },
-          end: { dateTime: endTime },
-          attendees: attendees ? attendees.map(email => ({ email })) : undefined,
-        }
-      });
+      try {
+        const res = await calendar.events.insert({
+          calendarId: "primary",
+          sendUpdates: "all",
+          requestBody: {
+            summary,
+            description,
+            start: { dateTime: startTime },
+            end: { dateTime: endTime },
+            attendees: attendees ? attendees.map(email => ({ email })) : undefined,
+          }
+        });
 
-      return {
-        content: [{ type: "text", text: `Đã tạo sự kiện thành công! Event Link: ${res.data.htmlLink}` }]
-      };
+        return {
+          content: [{ type: "text", text: `Đã tạo sự kiện thành công! Event Link: ${res.data.htmlLink}` }]
+        };
+      } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : String(error);
+        return {
+          content: [{ type: "text", text: `Error: ${message}` }],
+          isError: true,
+        };
+      }
     }
   );
 
@@ -122,31 +164,45 @@ export function registerCalendarTools(server: McpServer, authClient: OAuth2Clien
       startTime: z.string().optional().describe("Thời gian bắt đầu mới (ISO string)"),
       endTime: z.string().optional().describe("Thời gian kết thúc mới (ISO string)"),
       attendees: z.array(z.string()).optional().describe("Danh sách email người tham dự (ghi đè danh sách cũ)")
-    })
+    }),
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
     },
     async ({ eventId, summary, description, startTime, endTime, attendees }) => {
-      // First get existing event
-      const event = await calendar.events.get({
-        calendarId: "primary",
-        eventId
-      });
+      try {
+        // First get existing event
+        const event = await calendar.events.get({
+          calendarId: "primary",
+          eventId
+        });
 
-      const res = await calendar.events.patch({
-        calendarId: "primary",
-        eventId,
-        sendUpdates: "all",
-        requestBody: {
-          summary: summary || event.data.summary,
-          description: description || event.data.description,
-          start: startTime ? { dateTime: startTime } : event.data.start,
-          end: endTime ? { dateTime: endTime } : event.data.end,
-          attendees: attendees ? attendees.map(email => ({ email })) : event.data.attendees,
-        }
-      });
+        const res = await calendar.events.patch({
+          calendarId: "primary",
+          eventId,
+          sendUpdates: "all",
+          requestBody: {
+            summary: summary || event.data.summary,
+            description: description || event.data.description,
+            start: startTime ? { dateTime: startTime } : event.data.start,
+            end: endTime ? { dateTime: endTime } : event.data.end,
+            attendees: attendees ? attendees.map(email => ({ email })) : event.data.attendees,
+          }
+        });
 
-      return {
-        content: [{ type: "text", text: `Đã cập nhật sự kiện thành công! Event Link: ${res.data.htmlLink}` }]
-      };
+        return {
+          content: [{ type: "text", text: `Đã cập nhật sự kiện thành công! Event Link: ${res.data.htmlLink}` }]
+        };
+      } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : String(error);
+        return {
+          content: [{ type: "text", text: `Error: ${message}` }],
+          isError: true,
+        };
+      }
     }
   );
 }

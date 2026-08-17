@@ -2,11 +2,13 @@
   "name": "google-workspace-mcp",
   "version": "1.0.0",
   "type": "module",
+  "license": "MIT",
   "scripts": {
     "dev": "tsx src/index.ts",
     "mcp": "tsx src/mcp/server.ts",
     "auth": "tsx src/auth/google-auth.ts",
-    "bot": "tsx src/index.ts"
+    "bot": "tsx src/index.ts",
+    "test": "tsx --test src/mcp/tools/__tests__/tools.test.ts"
   },
   "dependencies": {
     "@google/generative-ai": "latest",
